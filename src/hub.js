@@ -8,7 +8,7 @@ const rooms = new Map(); // matchId -> Set<socket>
 
 const send = (ws, text) => {
   if (ws.readyState !== OPEN) return;
-  if (ws.bufferedAmount > 1e6) return ws.terminate(); // slow client: drop it, it will replay on reconnect
+  if (ws.bufferedAmount > 16e6) return ws.terminate(); // slow client: drop it, it will replay on reconnect
   ws.send(text);
 };
 
