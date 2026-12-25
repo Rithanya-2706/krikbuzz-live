@@ -52,7 +52,8 @@ async function bowl(matchId, outcome = scoring.randomOutcome()) {
   bus.publish({ kind: 'ball', matchId, message: data });
   if (scored) bus.publish({ kind: 'room', matchId, message: { type: 'leaderboard' } });
   if (summary) bus.publish({ kind: 'room', matchId, message: { type: 'summary', ...summary } });
-  if (viewers() > 0) {
+  // With several instances, viewers may all be on another one, so always generate.
+  if (viewers() > 0 || config.redisUrl) {
     commentary.enqueue(data, async (line) => {
       await pool.query(
         `UPDATE balls SET data = data || jsonb_build_object('commentary',$3::text,'commentarySource','ai') WHERE match_id=$1 AND seq=$2`,
